@@ -1,0 +1,121 @@
+opcao = ""
+
+while opcao != "4":
+    print("\n===== SISTEMA DE AVALIAÇÃO DO CINEMA =====")
+    print("1. Cadastrar avaliação")
+    print("2. Listar avaliações")
+    print("3. Consultar estatísticas")
+    print("4. Sair")
+    opcao = input("Escolha uma opção: ")
+
+    if opcao == "1":
+        idade = input("Idade do cliente: ")
+        while not idade.isdigit():
+            print("Idade inválida! Digite apenas números.")
+            idade = input("Idade do cliente: ")
+
+        print("1 - Ótimo")
+        print("2 - Bom")
+        print("3 - Regular")
+        print("4 - Péssimo")
+        nota = input("Avaliação do atendimento (1 a 4): ")
+        while nota not in ["1", "2", "3", "4"]:
+            print("Opção inválida!")
+            nota = input("Avaliação do atendimento (1 a 4): ")
+
+        if nota == "1":
+            avaliacao = "Ótimo"
+        elif nota == "2":
+            avaliacao = "Bom"
+        elif nota == "3":
+            avaliacao = "Regular"
+        else:
+            avaliacao = "Péssimo"
+
+        arquivo = open("avaliacoes.txt", "a", encoding="utf-8")
+        arquivo.write(idade + ";" + avaliacao + "\n")
+        arquivo.close()
+        print("Avaliação cadastrada com sucesso!")
+
+    elif opcao == "2":
+        try:
+            arquivo = open("avaliacoes.txt", "r", encoding="utf-8")
+            linhas = arquivo.readlines()
+            arquivo.close()
+        except FileNotFoundError:
+            linhas = []
+
+        if len(linhas) == 0:
+            print("Nenhuma avaliação cadastrada.")
+        else:
+            print("\n===== AVALIAÇÕES CADASTRADAS =====")
+            numero = 1
+            for linha in linhas:
+                dados = linha.strip().split(";")
+                print("Cliente", numero, "- Idade:", dados[0], "- Avaliação:", dados[1])
+                numero += 1
+
+
+    elif opcao == "3":
+        try:
+            arquivo = open("avaliacoes.txt", "r", encoding="utf-8")
+            linhas = arquivo.readlines()
+            arquivo.close()
+        except FileNotFoundError:
+            linhas = []
+
+        if len(linhas) == 0:
+            print("Nenhuma avaliação cadastrada.")
+        else:
+            total = 0
+            otimo = 0
+            bom = 0
+            regular = 0
+            pessimo = 0
+            idade_velho = -1
+            aval_velho = ""
+            idade_novo = 999
+            aval_novo = ""
+
+            for linha in linhas:
+                dados = linha.strip().split(";")
+                idade = int(dados[0])
+                avaliacao = dados[1]
+
+                total += 1
+
+                if avaliacao == "Ótimo":
+                    otimo += 1
+                elif avaliacao == "Bom":
+                    bom += 1
+                elif avaliacao == "Regular":
+                    regular += 1
+                else:
+                    pessimo += 1
+
+                if idade > idade_velho:
+                    idade_velho = idade
+                    aval_velho = avaliacao
+
+                if idade < idade_novo:
+                    idade_novo = idade
+                    aval_novo = avaliacao
+
+            print("\n===== ESTATÍSTICAS DAS AVALIAÇÕES =====")
+            print("Total de respondentes:", total)
+            print("Ótimo:", otimo)
+            print("Bom:", bom)
+            print("Regular:", regular)
+            print("Péssimo:", pessimo)
+            print("Respondente mais velho:")
+            print("Idade:", idade_velho, "anos")
+            print("Avaliação:", aval_velho)
+            print("Respondente mais novo:")
+            print("Idade:", idade_novo, "anos")
+            print("Avaliação:", aval_novo)
+
+    elif opcao == "4":
+        print("Programa encerrado. Avaliações salvas em avaliacoes.txt")
+
+    else:
+        print("Opção inválida!")
